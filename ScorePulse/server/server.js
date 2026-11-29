@@ -213,6 +213,68 @@ app.get("/api/leagues", async (req, res) => {
   }
 });
 
+/* ==============================
+   FOOTBALL NEWS ROUTE
+================================ */
+
+app.get("/api/news", async (req, res) => {
+  try {
+    const apiKey = process.env.NEWS_API_KEY;
+
+    // CHECK WHETHER THE API KEY EXISTS
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "News API key is missing.",
+      });
+    }
+
+    // BUILD THE NEWS API URL
+    const newsUrl = new URL("https://newsdata.io/api/2/news");
+
+    newsUrl.searchParams.set("apikey", apiKey);
+    newsUrl.searchParams.set("category", "sports");
+    newsUrl.searchParams.set("q", "football OR soccer");
+    newsUrl.searchParams.set("language", "english");
+    newsUrl.searchParams.set("image", "1");
+    // newsUrl.searchParams.set("source_priority", "top");
+    newsUrl.searchParams.set("remove_duplicate", "1");
+    newsUrl.searchParams.set("size", "10");
+
+    // REQUEST NEWS FROM NEWSDATA.IO
+    const response = await fetch(newsUrl);
+
+    // CHECK WHETHER THE REQUEST WAS SUCCESSFUL
+    if (!response.ok) {
+      const errorText = await response.text();
+
+      return res.status(response.status).json({
+        error: "Failed to fetch football news.",
+        details: errorText,
+      });
+    }
+
+    // CONVERT RESPONSE INTO JSON
+    const data = await response.json();
+
+    // CHECK FOR API ERRORS
+    if (data.status !== "success") {
+      return res.status(502).json({
+        error: "NewsData.io returned an error.",
+        details: data,
+      });
+    }
+
+    // SEND ARTICLES TO OUR FRONTEND
+    res.json(data.results || []);
+  } catch (error) {
+    console.error("Football news error:", error);
+
+    res.status(500).json({
+      error: "Unable to retrieve football news.",
+    });
+  }
+});
+
 // START SERVER
 app.listen(PORT, () => {
   console.log(`ScorePulse server running on port ${PORT}`);

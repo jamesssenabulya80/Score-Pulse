@@ -1,70 +1,120 @@
-function ArticleSidebar() {
-  // SAMPLE ARTICLES
+import { useEffect, useState } from "react";
 
-  const articles = [
-    {
-      category: "TOP STORY",
-      title: "Latest Football Stories",
-      description: "The biggest stories happening across the football world.",
-      image:
-        "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      category: "TRANSFERS",
-      title: "Transfer News & Rumours",
-      description: "Latest transfer updates, rumours and confirmed moves.",
-      image:
-        "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      category: "ANALYSIS",
-      title: "Tactics & Match Analysis",
-      description: "Explore match tactics, opinions and football insights.",
-      image:
-        "https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      category: "LATEST",
-      title: "Football Around the World",
-      description: "Discover what's happening across global football.",
-      image:
-        "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=600&q=80",
-    },
-  ];
+function ArticleSidebar() {
+  const [articles, setArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // FETCH FOOTBALL NEWS
+  useEffect(() => {
+    const fetchNews = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/news");
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch football news.");
+        }
+
+        const data = await response.json();
+
+        // ONLY KEEP ARTICLES WITH IMAGES AND TITLES
+        const filteredArticles = data.filter(
+          (article) => article.media?.image_url && article.title,
+        );
+
+        setArticles(filteredArticles);
+      } catch (error) {
+        console.error("News fetching error:", error);
+        setError("Unable to load football news.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchNews();
+  }, []);
+
+  // FORMAT ARTICLE DATE
+  const formatDate = (date) => {
+    if (!date) return "";
+
+    const parsedDate = new Date(date);
+
+    if (isNaN(parsedDate.getTime())) return "";
+
+    return parsedDate.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+    });
+  };
 
   return (
     <aside className="article-sidebar">
-      {/* SIDEBAR HEADER */}
+      {/* HEADER */}
       <div className="article-sidebar-header">
         <h3>FOOTBALL NEWS</h3>
-        <span className="news-indicator">NEWS</span>
+        <span className="news-indicator"></span>
       </div>
+
+      {/* LOADING */}
+      {loading && <p className="news-message">Loading football news...</p>}
+
+      {/* ERROR */}
+      {error && <p className="news-message news-error">{error}</p>}
+
+      {/* EMPTY */}
+      {!loading && !error && articles.length === 0 && (
+        <p className="news-message">
+          No football articles with images available.
+        </p>
+      )}
 
       {/* ARTICLE LIST */}
-      <div className="article-list">
-        {articles.map((article, index) => (
-          <article
-            className={`article-item ${index === 0 ? "featured-article" : ""}`}
-            key={index}
-          >
-            {/* ARTICLE IMAGE */}
-            <img
-              src={article.image}
-              alt={article.title}
-              className="article-image"
-            />
+      {!loading && !error && articles.length > 0 && (
+        <div className="article-list">
+          {articles.map((article) => (
+            <a
+              href={article.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="article-item"
+              key={article.id}
+            >
+              {/* ARTICLE IMAGE */}
+              <div className="article-image-wrapper">
+                <img
+                  src={article.media.image_url}
+                  alt={article.title || "Football News"}
+                  className="article-image"
+                  loading="lazy"
+                />
+              </div>
 
-            {/* ARTICLE DETAILS */}
-            <div className="article-content">
-              <span className="article-category">{article.category}</span>
+              {/* ARTICLE CONTENT */}
+              <div className="article-content">
+                <h4 className="article-title">{article.title}</h4>
 
-              <h4>{article.title}</h4>
+                {article.meta_description && (
+                  <p className="article-description">
+                    {article.meta_description}
+                  </p>
+                )}
 
-              <p>{article.description}</p>
-            </div>
-          </article>
-        ))}
-      </div>
+                {/* SOURCE AND DATE */}
+                <div className="article-meta">
+                  <span className="article-source">
+                    {article.source?.name || "Football News"}
+                  </span>
+
+                  <span className="article-date">
+                    {formatDate(article.published_at)}
+                  </span>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
     </aside>
   );
 }
