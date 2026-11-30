@@ -147,7 +147,9 @@ a {
 
 .app-layout {
   display: flex;
-  min-height: calc(100vh - 75px);
+  height: calc(100vh - 75px);
+  overflow: hidden;
+  align-items: stretch;
 }
 
 /* =========================
@@ -236,7 +238,13 @@ a {
 .main-content {
   flex: 1;
   min-width: 0;
+  min-height: 0;
+  height: 100%;
   padding: 35px;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .page-heading {
@@ -244,6 +252,12 @@ a {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 35px;
+}
+
+.page-heading,
+.day-filter,
+.search-container {
+  flex-shrink: 0;
 }
 
 .page-heading h1 {
@@ -257,15 +271,29 @@ a {
   color: #8998ad;
 }
 
-.matches-section h2 {
+.matches-selection {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.matches-selection h2 {
   font-size: 17px;
   margin-bottom: 20px;
+  flex-shrink: 0;
 }
 
 .matches-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
+
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* =========================
@@ -617,7 +645,10 @@ a {
   padding: 20px 12px;
 
   height: 100%;
-  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* SIDEBAR HEADING */
@@ -641,6 +672,11 @@ a {
   display: flex;
   flex-direction: column;
   gap: 3px;
+
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* INDIVIDUAL COMPETITION ITEM */
@@ -803,8 +839,12 @@ a {
   background: #0f172a;
   border-left: 1px solid #263247;
   padding: 20px 14px;
+
   height: 100%;
-  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
@@ -815,6 +855,10 @@ a {
   justify-content: space-between;
   margin-bottom: 20px;
   padding: 0 6px;
+}
+
+.article-sidebar-header {
+  flex-shrink: 0;
 }
 
 .article-sidebar-header h3 {
@@ -838,6 +882,11 @@ a {
   display: flex;
   flex-direction: column;
   gap: 18px;
+
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* ARTICLE */
@@ -966,4 +1015,34 @@ a {
   .article-image-wrapper {
     height: 200px;
   }
+}
+
+/* ==============================
+   INDEPENDENT SECTION SCROLLBARS
+================================ */
+
+.league-list,
+.matches-list,
+.article-list {
+  scrollbar-width: thin;
+  scrollbar-color: #263247 transparent;
+}
+
+.league-list::-webkit-scrollbar,
+.matches-list::-webkit-scrollbar,
+.article-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.league-list::-webkit-scrollbar-thumb,
+.matches-list::-webkit-scrollbar-thumb,
+.article-list::-webkit-scrollbar-thumb {
+  background: #263247;
+  border-radius: 10px;
+}
+
+.league-list::-webkit-scrollbar-track,
+.matches-list::-webkit-scrollbar-track,
+.article-list::-webkit-scrollbar-track {
+  background: transparent;
 }
