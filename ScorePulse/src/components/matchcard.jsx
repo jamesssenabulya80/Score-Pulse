@@ -1,6 +1,19 @@
+import { useNavigate } from "react-router-dom";
+
 function MatchCard({ match }) {
+  const navigate = useNavigate();
+
+  function handleMatchClick() {
+    navigate(`/match/${match.fixtureId}`);
+  }
+
   return (
-    <div className="match-card">
+    <div
+      className="match-card"
+      onClick={handleMatchClick}
+      role="button"
+      tabIndex={0}
+    >
       <div className="match-league">{match.league}</div>
 
       <div className="match-teams">

@@ -67,7 +67,7 @@ function formatFixtures(fixtures) {
     if (difference === 1) day = "Tomorrow";
 
     return {
-      id: fixture.fixture.id,
+      fixtureId: fixture.fixture.id,
       league: fixture.league.name,
 
       homeTeam: fixture.teams.home.name,
@@ -208,7 +208,7 @@ function Home() {
                 <p>{error}</p>
               ) : filteredMatches.length > 0 ? (
                 filteredMatches.map((match) => (
-                  <MatchCard key={match.id} match={match} />
+                  <MatchCard key={match.fixtureId} match={match} />
                 ))
               ) : (
                 <p>No matches found for {selectedDay} .</p>
